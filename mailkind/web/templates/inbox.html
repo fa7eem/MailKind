@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}inbox · mailkind{% endblock %}
+{% block content %}
+
+{% if synced == '1' %}
+  <div class="toast toast-ok">synced — fresh mail pulled</div>
+{% elif synced == 'timeout' %}
+  <div class="toast toast-warn">sync still running — refresh in a moment</div>
+{% elif synced == 'error' %}
+  <div class="toast toast-bad">sync failed — check the server log</div>
+{% endif %}
+
+<div class="screen-head">
+  <h1 class="screen-title">inbox</h1>
+  <p class="screen-sub">
+    {{ total_in_view }} {% if total_in_view == 1 %}message{% else %}messages{% endif %}
+  </p>
+</div>
+
+<nav class="filter-row" aria-label="Category filters">
+  {% for c in categories %}
+    <a href="?view={{ c.key }}" class="tab {% if view == c.key %}is-active{% endif %}"
+       style="--tab-accent: {{ c.colour }}">
+      <span class="tab-count">{{ counts.get(c.key, 0) }}</span>
+      <span class="tab-label">
+        <span class="dot dot-{{ c.key }}"></span>{{ c.label }}
+      </span>
+    </a>
+  {% endfor %}
+  <a href="?view=all" class="tab {% if view == 'all' %}is-active{% endif %}">
+    <span class="tab-count">{{ total_all }}</span>
+    <span class="tab-label">all</span>
+  </a>
+</nav>
+
+{% if grouped %}
+  {% for group in grouped %}
+    <h2 class="bucket-head">{{ group.bucket }}</h2>
+    <div class="card-grid">
+      {% for r in group.rows %}
+        {% set meta = cat_map.get(r.category) %}
+        <a href="/sender/{{ r.from_addr }}" class="card card-{{ r.category or 'muted' }}">
+          <span class="card-corner">{{ (meta.label if meta else (r.category or 'unknown')) }}</span>
+          <span class="card-from">{{ r.from_name or r.from_addr or 'unknown' }}</span>
+          <span class="card-subject">{{ r.subject or '(no subject)' }}</span>
+          <span class="card-preview">{{ r.preview }}</span>
+          <span class="card-meta">{{ (r.sent_at_dt)|relative_time }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <p class="empty-line">nothing here</p>
+    <p class="empty-sub">try another tab, or pull fresh mail from your inbox.</p>
+    <form method="post" action="/sync" class="empty-cta" data-sync>
+      <button type="submit" class="btn-primary">
+        <span class="sync-label">sync now</span>
+      </button>
+    </form>
+  </div>
+{% endif %}
+
+{% endblock %}

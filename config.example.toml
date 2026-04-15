@@ -1,0 +1,91 @@
+# mailkind config.  Copy to ~/.config/mailkind/config.toml and edit.
+
+[imap]
+host = "imap.gmail.com"        # imap.mail.me.com, outlook.office365.com, imap.fastmail.com ...
+port = 993
+user = "you@example.com"
+password = "your-app-password"  # generate an app password, don't use your account password
+# folder = "INBOX"             # default: INBOX
+
+[storage]
+# Path to the SQLite database file. Created on first sync.
+path = "~/.mailkind/mail.db"
+
+[classifier]
+# "regex"  (default) — fast, zero-config heuristic rules
+# "llm"    — send each new message to a local LLM endpoint for labelling
+kind = "regex"
+
+# LLM-classifier settings (only used when kind = "llm")
+# Examples:
+#   Ollama:      http://127.0.0.1:11434/api/chat   model = "gemma3:4b"
+#   llama.cpp:   http://127.0.0.1:8080/v1/chat/completions  model = "local"
+# endpoint = "http://127.0.0.1:11434/api/chat"
+# model    = "gemma3:4b"
+
+[web]
+host = "127.0.0.1"
+port = 8765
+
+# Categories define both the classifier's output space and the dashboard's colours.
+# Each category needs: key (stable id), label (display), colour (any CSS colour).
+# Order matters for the default-view filter chips.
+
+[[categories]]
+key    = "needs_reply"
+label  = "needs reply"
+colour = "#00d96e"
+icon   = "inbox"
+
+[[categories]]
+key    = "fyi"
+label  = "fyi"
+colour = "#00c8e8"
+icon   = "info"
+
+[[categories]]
+key    = "automated"
+label  = "automated"
+colour = "#a366ff"
+icon   = "bot"
+
+[[categories]]
+key    = "promotional"
+label  = "promo"
+colour = "#ff4da6"
+icon   = "megaphone"
+
+[[categories]]
+key    = "spam"
+label  = "spam"
+colour = "#ff3838"
+icon   = "trash"
+
+# Regex rules feed the default "regex" classifier.
+# Each rule matches a field (subject / from / body) against a pattern;
+# first matching rule wins.  Fall-through default: needs_reply.
+
+[[rules]]
+category = "automated"
+field    = "from"
+pattern  = "(?i)(no-?reply|notifications?@|postmaster@|mailer-daemon@)"
+
+[[rules]]
+category = "automated"
+field    = "subject"
+pattern  = "(?i)^(receipt|invoice|confirmation|your order|shipped|delivered|payment received)"
+
+[[rules]]
+category = "promotional"
+field    = "subject"
+pattern  = "(?i)(\\b50% off\\b|newsletter|unsubscribe|sale ends|limited time)"
+
+[[rules]]
+category = "promotional"
+field    = "body"
+pattern  = "(?im)^unsubscribe"
+
+[[rules]]
+category = "spam"
+field    = "subject"
+pattern  = "(?i)(viagra|crypto.{0,20}giveaway|you.{0,10}won|nigerian prince)"

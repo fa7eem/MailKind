@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}stats · mailkind{% endblock %}
+{% block content %}
+
+<div class="screen-head">
+  <h1 class="screen-title">stats</h1>
+  <p class="screen-sub">all time</p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card stat-primary">
+    <span class="stat-n">{{ n_in }}</span>
+    <span class="stat-label">messages received</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-n">{{ n_out }}</span>
+    <span class="stat-label">messages sent</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-n">{{ n_senders }}</span>
+    <span class="stat-label">distinct senders</span>
+  </div>
+</div>
+
+<h2 class="bucket-head">breakdown</h2>
+<div class="bar-list">
+  {% set biggest = (by_cat|map(attribute='n')|max) if by_cat else 1 %}
+  {% for r in by_cat %}
+    <div class="bar-row">
+      <span class="bar-label">{{ r.category or 'unclassified' }}</span>
+      <span class="bar-track">
+        <span class="bar-fill" style="width:{{ (r.n / biggest * 100)|round(1) }}%;
+              background: {% for c in categories %}{% if c.key == r.category %}{{ c.colour }}{% endif %}{% endfor %};"></span>
+      </span>
+      <span class="bar-n">{{ r.n }}</span>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

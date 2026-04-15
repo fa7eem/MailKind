@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ sender.display_name or email }} · mailkind{% endblock %}
+{% block content %}
+
+<div class="screen-head">
+  <a href="/" class="back-link">← inbox</a>
+  <h1 class="screen-title">{{ sender.display_name or email }}</h1>
+  <p class="screen-sub">
+    {{ email }}
+    {% if sender and sender.message_count %} · {{ sender.message_count }} messages{% endif %}
+    {% if sender and sender.reply_count %} · {{ sender.reply_count }} replies sent{% endif %}
+  </p>
+</div>
+
+<section class="thread">
+  {% if not messages %}
+    <div class="empty-state"><p class="empty-line">no messages</p></div>
+  {% endif %}
+  {% for m in messages %}
+    {% set is_in = (m.direction == 'in') %}
+    <div class="bubble-row {% if is_in %}bubble-row-in{% else %}bubble-row-out{% endif %}">
+      <article class="bubble {% if is_in %}bubble-in{% else %}bubble-out{% endif %}">
+        <header class="bubble-head">
+          {% if is_in and m.category %}
+            {% set meta = cat_map.get(m.category) %}
+            <span class="bubble-chip chip-{{ m.category }}">{{ meta.label if meta else m.category }}</span>
+          {% endif %}
+          <time class="bubble-time">{{ m.sent_at_dt.strftime('%-d %b · %H:%M') if m.sent_at_dt else '' }}</time>
+        </header>
+        {% if m.subject %}<p class="bubble-subject">{{ m.subject }}</p>{% endif %}
+        <pre class="bubble-body">{{ m.body or '(no body)' }}</pre>
+      </article>
+    </div>
+  {% endfor %}
+</section>
+
+{% endblock %}
